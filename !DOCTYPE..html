@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>연속 함수 게임</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+    }
+    .question {
+      margin: 20px 0;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+    .leaderboard {
+      margin-top: 30px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th { background: #eee; }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>함수의 연속 게임</h1>
+    <p>연속성과 관련된 10문제를 빠르게 풀어보세요! (35명 참여 가능)</p>
+    <div id="game"></div>
+    <button id="startBtn">게임 시작</button>
+
+    <div class="leaderboard">
+      <h2>순위표</h2>
+      <table>
+        <thead>
+          <tr><th>순위</th><th>이름</th><th>시간(초)</th></tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {q: "f(x)=1/x 는 x=0에서 연속인가?", a: "아니오"},
+      {q: "f(x)=x^2 는 모든 실수에서 연속인가?", a: "예"},
+      {q: "f(x)=|x| 는 x=0에서 연속인가?", a: "예"},
+      {q: "f(x)=tan(x)는 x=π/2에서 연속인가?", a: "아니오"},
+      {q: "f(x)=√x 는 x=0에서 연속인가?", a: "예"},
+      {q: "f(x)=1/x 는 x=1에서 연속인가?", a: "예"},
+      {q: "f(x)=x/x 는 x=0에서 정의되는가?", a: "아니오"},
+      {q: "f(x)=sin(x)/x 는 x=0에서 연속인가? (극한으로 정의) ", a: "예"},
+      {q: "f(x)=x^3 은 모든 실수에서 연속인가?", a: "예"},
+      {q: "f(x)=floor(x)는 모든 실수에서 연속인가?", a: "아니오"}
+    ];
+
+    let current = 0;
+    let startTime;
+    let playerName;
+
+    const gameDiv = document.getElementById("game");
+    const startBtn = document.getElementById("startBtn");
+    const leaderboardBody = document.getElementById("leaderboardBody");
+    const leaderboard = [];
+
+    function startGame(){
+      playerName = prompt("이름을 입력하세요 (예: 학생1)");
+      if(!playerName) return;
+      current = 0;
+      startTime = new Date();
+      startBtn.disabled = true;
+      showQuestion();
+    }
+
+    function showQuestion(){
+      if(current >= questions.length){
+        endGame();
+        return;
+      }
+      const q = questions[current];
+      gameDiv.innerHTML = `
+        <div class="question">
+          <p>${current+1}. ${q.q}</p>
+          <button onclick="answer('예')">예</button>
+          <button onclick="answer('아니오')">아니오</button>
+        </div>
+      `;
+    }
+
+    function answer(ans){
+      if(ans === questions[current].a){
+        current++;
+        showQuestion();
+      } else {
+        alert("틀렸습니다. 다시 시도하세요.");
+      }
+    }
+
+    function endGame(){
+      const endTime = new Date();
+      const timeTaken = ((endTime - startTime)/1000).toFixed(2);
+      leaderboard.push({name: playerName, time: timeTaken});
+      leaderboard.sort((a,b)=>a.time-b.time);
+      updateLeaderboard();
+      gameDiv.innerHTML = `<h3>게임 종료! 소요 시간: ${timeTaken}초</h3>`;
+      startBtn.disabled = false;
+    }
+
+    function updateLeaderboard(){
+      leaderboardBody.innerHTML = leaderboard
+        .slice(0,35)
+        .map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td>${p.time}</td></tr>`)
+        .join("");
+    }
+
+    startBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
